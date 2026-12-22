@@ -4,6 +4,7 @@ import az.iktex.organization.structure.testders.request.AuthorRequest;
 import az.iktex.organization.structure.testders.response.AuthorResponse;
 import az.iktex.organization.structure.testders.response.BookResponse;
 import az.iktex.organization.structure.testders.service.AuthorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class AuthorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AuthorResponse create(@RequestBody AuthorRequest request) {
+    public AuthorResponse create(@Valid @RequestBody AuthorRequest request) {
         return authorService.create(request);
     }
 
@@ -44,7 +45,7 @@ public class AuthorController {
     }
 
     @PutMapping("/{id}")
-    public AuthorResponse update(@PathVariable Long id, @RequestBody AuthorRequest request) {
+    public AuthorResponse update(@PathVariable Long id, @Valid @RequestBody AuthorRequest request) {
         return authorService.update(id, request);
     }
 

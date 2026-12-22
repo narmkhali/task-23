@@ -1,62 +1,141 @@
 package az.iktex.organization.structure.testders.exception;
 
-import jakarta.persistence.EntityNotFoundException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.logging.TraceIdFilter;
+import az.iktex.organization.structure.testders.response.ErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.TransactionSystemException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
-    private static final String CONCURRENCY_MESSAGE =
-            "Məlumat eyni anda başqa sorğu tərəfindən dəyişdirildi, yenidən cəhd edin";
+    private final MessageSource messageSource;
 
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(EntityNotFoundException e) {
-        return build(HttpStatus.NOT_FOUND, e.getMessage());
+    // NotFound, AlreadyExists, Business, InvalidRequest
+    @ExceptionHandler(BaseException.class)
+    public ResponseEntity<ErrorResponse> handleBase(BaseException ex, HttpServletRequest request) {
+        return build(request, ex, ex.getErrorCode(), Map.of(), ex.getArgs());
     }
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(IllegalStateException e) {
-        return build(HttpStatus.CONFLICT, e.getMessage());
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex,
+                                                          HttpServletRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        // bir sahədə bir neçə xəta ola bilər, birincisini saxlayırıq
+        ex.getBindingResult().getFieldErrors()
+                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+        return build(request, ex, ErrorCode.VALIDATION_ERROR, errors);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleBadRequest(IllegalArgumentException e) {
-        return build(HttpStatus.BAD_REQUEST, e.getMessage());
+    @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
+    public ResponseEntity<ErrorResponse> handleMalformed(Exception ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.MALFORMED_REQUEST, Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+                                                            HttpServletRequest request) {
+        return build(request, ex, ErrorCode.TYPE_MISMATCH, Map.of(), ex.getName(), String.valueOf(ex.getValue()));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException ex,
+                                                                HttpServletRequest request) {
+        return build(request, ex, ErrorCode.MISSING_PARAMETER, Map.of(), ex.getParameterName());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex,
+                                                                  HttpServletRequest request) {
+        return build(request, ex, ErrorCode.METHOD_NOT_SUPPORTED, Map.of(), ex.getMethod());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUrlNotFound(NoResourceFoundException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.URL_NOT_FOUND, Map.of(), request.getRequestURI());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleConstraint(DataIntegrityViolationException e) {
-        return build(HttpStatus.CONFLICT, "Məlumat bazadakı məhdudiyyətə uyğun deyil");
-    }
-
-    @ExceptionHandler(IllegalTransactionStateException.class)
-    public ResponseEntity<ErrorResponse> handleNoTransaction(IllegalTransactionStateException e) {
-        return build(HttpStatus.CONFLICT, "Bu əməliyyat yalnız mövcud tranzaksiya daxilində çağırıla bilər: " + e.getMessage());
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex,
+                                                             HttpServletRequest request) {
+        return build(request, ex, ErrorCode.DATA_INTEGRITY_VIOLATION, Map.of());
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)
-    public ResponseEntity<ErrorResponse> handleConcurrency(ConcurrencyFailureException e) {
-        return build(HttpStatus.CONFLICT, CONCURRENCY_MESSAGE);
+    public ResponseEntity<ErrorResponse> handleConcurrency(ConcurrencyFailureException ex,
+                                                           HttpServletRequest request) {
+        return build(request, ex, ErrorCode.CONCURRENT_MODIFICATION, Map.of());
     }
 
-    // COMMIT zamanı gələn serialization xətası
+    // SERIALIZABLE xətası COMMIT-də gələndə
     @ExceptionHandler({JpaSystemException.class, TransactionSystemException.class})
-    public ResponseEntity<ErrorResponse> handleCommitFailure(RuntimeException e) {
-        if (SerializationFailure.matches(e)) {
-            return build(HttpStatus.CONFLICT, CONCURRENCY_MESSAGE);
-        }
-        throw e;
+    public ResponseEntity<ErrorResponse> handleCommitFailure(Exception ex, HttpServletRequest request) {
+        ErrorCode errorCode = SerializationFailure.matches(ex)
+                ? ErrorCode.CONCURRENT_MODIFICATION
+                : ErrorCode.INTERNAL_ERROR;
+        return build(request, ex, errorCode, Map.of());
     }
 
-    private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message));
+    @ExceptionHandler(IllegalTransactionStateException.class)
+    public ResponseEntity<ErrorResponse> handleNoTransaction(IllegalTransactionStateException ex,
+                                                             HttpServletRequest request) {
+        return build(request, ex, ErrorCode.TRANSACTION_REQUIRED, Map.of());
+    }
+
+    // Qalan hər şey. Detallar yalnız loga yazılır
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleAll(Exception ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.INTERNAL_ERROR, Map.of());
+    }
+
+    private ResponseEntity<ErrorResponse> build(HttpServletRequest request, Exception ex, ErrorCode errorCode,
+                                                Map<String, String> errors, Object... args) {
+        HttpStatus status = errorCode.getStatus();
+        logError(request, ex, errorCode, errors, args);
+
+        String key = errorCode.getMessageKey();
+        String message = messageSource.getMessage(key, args, key, LocaleContextHolder.getLocale());
+        return ResponseEntity.status(status).body(new ErrorResponse(
+                status.value(), errorCode.getCode(), message, errors, MDC.get(TraceIdFilter.MDC_KEY), LocalDateTime.now()));
+    }
+
+    // 4xx - WARN, stack trace-siz. 5xx - ERROR, stack trace ilə
+    private void logError(HttpServletRequest request, Exception ex, ErrorCode errorCode,
+                          Map<String, String> errors, Object... args) {
+        String text = "Request failed: %s %s -> %d %s (%s) [%s] args=%s errors=%s".formatted(
+                request.getMethod(), request.getRequestURI(), errorCode.getStatus().value(), errorCode.getCode(),
+                errorCode.getMessageKey(), ex.getClass().getSimpleName(), Arrays.toString(args), errors);
+        if (errorCode.getStatus().is5xxServerError()) {
+            log.error("{}", text, ex);
+        } else {
+            log.warn("{}", text);
+        }
     }
 }
