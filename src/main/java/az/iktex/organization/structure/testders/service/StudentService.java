@@ -2,6 +2,11 @@ package az.iktex.organization.structure.testders.service;
 
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Student;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.BaseException;
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.mapper.StudentMapper;
 import az.iktex.organization.structure.testders.repository.CourseRepository;
 import az.iktex.organization.structure.testders.repository.StudentRepository;
@@ -9,7 +14,6 @@ import az.iktex.organization.structure.testders.request.BulkEnrollRequest;
 import az.iktex.organization.structure.testders.request.StudentRequest;
 import az.iktex.organization.structure.testders.response.BulkEnrollResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -65,7 +69,7 @@ public class StudentService {
         Student student = findStudentWithCourses(studentId);
         Course course = findCourse(courseId);
         if (studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
-            throw new IllegalStateException("Tələbə artıq bu kursa yazılıb: " + course.getTitle());
+            throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, course.getTitle());
         }
         enrollmentService.reserveSeat(courseId);
         student.addCourse(course);
@@ -81,8 +85,8 @@ public class StudentService {
             try {
                 enrollmentService.enrollNested(student, courseId);
                 enrolled.add(courseId);
-            } catch (IllegalStateException | EntityNotFoundException e) {
-                skipped.put(courseId, e.getMessage());
+            } catch (BaseException e) {
+                skipped.put(courseId, e.getErrorCode().getCode());
             }
         }
         return new BulkEnrollResponse(enrolled, skipped);
@@ -93,23 +97,23 @@ public class StudentService {
         Student student = findStudentWithCourses(studentId);
         Course course = findCourse(courseId);
         if (!studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
-            throw new IllegalStateException("Tələbə bu kursa yazılmayıb: " + course.getTitle());
+            throw new BusinessException(ErrorCode.STUDENT_NOT_ENROLLED, course.getTitle());
         }
         student.removeCourse(course);
     }
 
     private Student findStudent(Long id) {
         return studentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Tələbə tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id));
     }
 
     private Student findStudentWithCourses(Long id) {
         return studentRepository.findByIdWithCourses(id)
-                .orElseThrow(() -> new EntityNotFoundException("Tələbə tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id));
     }
 
     private Course findCourse(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Kurs tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
     }
 }
