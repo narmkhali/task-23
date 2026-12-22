@@ -45,6 +45,7 @@ logging:
   file:
     name: logs/app.log
   level:
+    az.iktex.organization.structure.testders: debug
     org.hibernate.cache: debug
     org.springframework.orm.jpa.JpaTransactionManager: debug
     org.springframework.transaction: trace
