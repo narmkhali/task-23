@@ -2,6 +2,9 @@ package az.iktex.organization.structure.testders.service;
 
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Student;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.mapper.CourseMapper;
 import az.iktex.organization.structure.testders.mapper.StudentMapper;
 import az.iktex.organization.structure.testders.repository.CourseRepository;
@@ -9,7 +12,6 @@ import az.iktex.organization.structure.testders.repository.StudentRepository;
 import az.iktex.organization.structure.testders.request.CourseRequest;
 import az.iktex.organization.structure.testders.response.CourseResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -31,7 +33,7 @@ public class CourseService {
     @Transactional(propagation = Propagation.REQUIRED)
     public CourseResponse create(CourseRequest request) {
         if (courseRepository.existsByTitle(request.title())) {
-            throw new IllegalStateException("Bu adda kurs var: " + request.title());
+            throw new AlreadyExistsException(ErrorCode.COURSE_ALREADY_EXISTS, request.title());
         }
         Course course = courseRepository.save(courseMapper.toEntity(request));
         return courseMapper.toResponse(course);
@@ -49,7 +51,7 @@ public class CourseService {
 
     public List<CourseResponse> getAllByStudent(Long studentId) {
         if (!studentRepository.existsById(studentId)) {
-            throw new EntityNotFoundException("Tələbə tapılmadı: " + studentId);
+            throw new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId);
         }
         return courseMapper.toResponseList(courseRepository.findAllByStudentsId(studentId));
     }
@@ -68,7 +70,7 @@ public class CourseService {
     public CourseResponse update(Long id, CourseRequest request) {
         Course course = findCourse(id);
         if (courseRepository.existsByTitleAndIdNot(request.title(), id)) {
-            throw new IllegalStateException("Bu adda başqa kurs var: " + request.title());
+            throw new AlreadyExistsException(ErrorCode.COURSE_TITLE_USED, request.title());
         }
         courseMapper.updateEntity(request, course);
         return courseMapper.toResponse(course);
@@ -82,7 +84,7 @@ public class CourseService {
     @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         Course course = courseRepository.findByIdWithStudents(id)
-                .orElseThrow(() -> new EntityNotFoundException("Kurs tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
         // Course inverse tərəfdir, silinəndə student_course sətirlərinə toxunmur və fk_sc_course xətası çıxır.
         // Ona görə əvvəlcə əlaqəni sahib tərəfdən (Student) qırırıq
         for (Student student : new ArrayList<>(course.getStudents())) {
@@ -93,12 +95,12 @@ public class CourseService {
 
     private Course findCourse(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Kurs tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
     }
 
     private void checkCourseExists(Long id) {
         if (!courseRepository.existsById(id)) {
-            throw new EntityNotFoundException("Kurs tapılmadı: " + id);
+            throw new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id);
         }
     }
 }

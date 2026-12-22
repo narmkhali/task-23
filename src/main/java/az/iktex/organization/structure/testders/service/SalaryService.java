@@ -1,6 +1,8 @@
 package az.iktex.organization.structure.testders.service;
 
 import az.iktex.organization.structure.testders.entity.Employee;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,14 +23,11 @@ public class SalaryService {
     // Ayrı bean-dədir, çünki this.raise(...) proxy-dən keçmir və propagation işləmir
     @Transactional(propagation = Propagation.REQUIRED)
     public void raise(Employee employee, BigDecimal percent) {
-        if (percent == null || percent.signum() < 0) {
-            throw new IllegalArgumentException("raisePercent mənfi və ya boş ola bilməz");
-        }
         BigDecimal newSalary = employee.getSalary()
                 .multiply(HUNDRED.add(percent))
                 .divide(HUNDRED, 2, RoundingMode.HALF_UP);
         if (newSalary.compareTo(MAX_SALARY) > 0) {
-            throw new IllegalStateException("Maaş limiti keçilir: " + newSalary);
+            throw new BusinessException(ErrorCode.EMPLOYEE_SALARY_LIMIT, newSalary);
         }
         employee.setSalary(newSalary);
     }

@@ -5,6 +5,7 @@ import az.iktex.organization.structure.testders.request.StudentRequest;
 import az.iktex.organization.structure.testders.response.BulkEnrollResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
 import az.iktex.organization.structure.testders.service.StudentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class StudentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public StudentResponse create(@RequestBody StudentRequest request) {
+    public StudentResponse create(@Valid @RequestBody StudentRequest request) {
         return studentService.create(request);
     }
 
@@ -40,7 +41,7 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public StudentResponse update(@PathVariable Long id, @RequestBody StudentRequest request) {
+    public StudentResponse update(@PathVariable Long id, @Valid @RequestBody StudentRequest request) {
         return studentService.update(id, request);
     }
 
@@ -63,7 +64,7 @@ public class StudentController {
     }
 
     @PostMapping("/{id}/courses/bulk")
-    public BulkEnrollResponse enrollBulk(@PathVariable Long id, @RequestBody BulkEnrollRequest request) {
+    public BulkEnrollResponse enrollBulk(@PathVariable Long id, @Valid @RequestBody BulkEnrollRequest request) {
         return studentService.enrollBulk(id, request);
     }
 }

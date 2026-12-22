@@ -5,6 +5,8 @@ import az.iktex.organization.structure.testders.entity.AuthorBook;
 import az.iktex.organization.structure.testders.entity.Book;
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Department;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.response.CacheRegionResponse;
 import az.iktex.organization.structure.testders.response.CacheStatsResponse;
 import jakarta.persistence.EntityManagerFactory;
@@ -66,7 +68,7 @@ public class CacheService {
     public void clearRegion(String region) {
         Class<?> entityClass = ENTITY_REGIONS.get(region);
         if (entityClass == null) {
-            throw new IllegalArgumentException("Belə region yoxdur: " + region);
+            throw new NotFoundException(ErrorCode.CACHE_REGION_NOT_FOUND, region);
         }
         entityManagerFactory.getCache().evict(entityClass);
     }

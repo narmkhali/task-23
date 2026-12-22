@@ -6,6 +6,7 @@ import az.iktex.organization.structure.testders.request.UserRequest;
 import az.iktex.organization.structure.testders.response.PassportResponse;
 import az.iktex.organization.structure.testders.response.UserResponse;
 import az.iktex.organization.structure.testders.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse create(@RequestBody UserRequest request) {
+    public UserResponse create(@Valid @RequestBody UserRequest request) {
         return userService.create(request);
     }
 
@@ -46,7 +47,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserResponse update(@PathVariable Long id, @RequestBody UserRequest request) {
+    public UserResponse update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
         return userService.update(id, request);
     }
 
@@ -58,7 +59,7 @@ public class UserController {
 
     @PostMapping("/{id}/passport")
     @ResponseStatus(HttpStatus.CREATED)
-    public PassportResponse addPassport(@PathVariable Long id, @RequestBody PassportRequest request) {
+    public PassportResponse addPassport(@PathVariable Long id, @Valid @RequestBody PassportRequest request) {
         return userService.addPassport(id, request);
     }
 
