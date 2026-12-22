@@ -3,13 +3,15 @@ package az.iktex.organization.structure.testders.service;
 import az.iktex.organization.structure.testders.entity.Author;
 import az.iktex.organization.structure.testders.entity.AuthorBook;
 import az.iktex.organization.structure.testders.entity.Book;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.mapper.AuthorMapper;
 import az.iktex.organization.structure.testders.mapper.BookMapper;
 import az.iktex.organization.structure.testders.repository.AuthorRepository;
 import az.iktex.organization.structure.testders.request.AuthorRequest;
 import az.iktex.organization.structure.testders.response.AuthorResponse;
 import az.iktex.organization.structure.testders.response.BookResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,7 +31,7 @@ public class AuthorService {
     @Transactional(propagation = Propagation.REQUIRED)
     public AuthorResponse create(AuthorRequest request) {
         if (authorRepository.existsByNameAndSurname(request.name(), request.surname())) {
-            throw new IllegalStateException("Bu müəllif artıq var: " + request.name() + " " + request.surname());
+            throw new AlreadyExistsException(ErrorCode.AUTHOR_ALREADY_EXISTS, request.name(), request.surname());
         }
         Author author = authorRepository.save(authorMapper.toEntity(request));
         return authorMapper.toResponse(author);
@@ -62,7 +64,7 @@ public class AuthorService {
     public AuthorResponse update(Long id, AuthorRequest request) {
         Author author = findAuthor(id);
         if (authorRepository.existsByNameAndSurnameAndIdNot(request.name(), request.surname(), id)) {
-            throw new IllegalStateException("Bu müəllif artıq var: " + request.name() + " " + request.surname());
+            throw new AlreadyExistsException(ErrorCode.AUTHOR_ALREADY_EXISTS, request.name(), request.surname());
         }
         authorMapper.updateEntity(request, author);
         return authorMapper.toResponse(author);
@@ -76,6 +78,6 @@ public class AuthorService {
 
     private Author findAuthor(Long id) {
         return authorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Müəllif tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, id));
     }
 }

@@ -2,9 +2,12 @@ package az.iktex.organization.structure.testders.service;
 
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Student;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.repository.CourseRepository;
 import az.iktex.organization.structure.testders.repository.StudentRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,7 +26,7 @@ public class EnrollmentService {
     public void reserveSeat(Long courseId) {
         Course course = findCourse(courseId);
         if (studentRepository.countByCoursesId(courseId) >= course.getCapacity()) {
-            throw new IllegalStateException("Kursda boş yer yoxdur: " + course.getTitle());
+            throw new BusinessException(ErrorCode.COURSE_FULL, course.getTitle());
         }
     }
 
@@ -34,7 +37,7 @@ public class EnrollmentService {
     public void enrollNested(Student student, Long courseId) {
         Course course = findCourse(courseId);
         if (studentRepository.existsByIdAndCoursesId(student.getId(), courseId)) {
-            throw new IllegalStateException("Tələbə artıq bu kursa yazılıb: " + course.getTitle());
+            throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, course.getTitle());
         }
         reserveSeat(courseId);
         student.addCourse(course);
@@ -43,6 +46,6 @@ public class EnrollmentService {
 
     private Course findCourse(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Kurs tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
     }
 }

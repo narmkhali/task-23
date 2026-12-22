@@ -142,11 +142,48 @@ Postman üçün `school-api.postman_collection.json` faylını import edin. "Yox
 
 ## Xətalar
 
-| Status | Nə vaxt |
+Bütün xətalar `ErrorCode` enum-undadır, mətnlər `resources/i18n/` bundle fayllarında (az, en, ru). Cavab həmişə eyni formadadır:
+
+```json
+{
+  "status": 404,
+  "code": "ERR-2000",
+  "message": "Student not found: 99999",
+  "errors": {},
+  "traceId": "test-12345",
+  "timestamp": "2026-11-03T09:58:08.290767"
+}
+```
+
+Dil `?lang=` parametri və ya `Accept-Language` header-i ilə seçilir: `az`/`aze`, `en`/`eng`, `ru`/`rus`. Tanınmayan dildə mesaj azərbaycanca qayıdır.
+
+| Modul | Diapazon |
 |---|---|
-| 404 | Obyekt tapılmadı (`EntityNotFoundException`) |
-| 409 | Biznes qaydası pozuldu (`IllegalStateException`), tranzaksiya yoxdur (MANDATORY) və ya paralel dəyişiklik (`ConcurrencyFailureException`) |
-| 400 | Səhv parametr (`IllegalArgumentException`) |
+| Ümumi | ERR-1000 - 1099 |
+| Student | ERR-2000 - 2099 |
+| Course | ERR-2100 - 2199 |
+| Department | ERR-2200 - 2299 |
+| Employee | ERR-2300 - 2399 |
+| Author | ERR-2400 - 2499 |
+| Book | ERR-2500 - 2599 |
+| User / Passport | ERR-2600 - 2699 |
+
+Yeni xəta əlavə edəndə: enum-da həmin modulun növbəti nömrəsi, sonra üç bundle faylının hamısında açar. `MessageBundleTest` açarların tam olduğunu yoxlayır. Kodların tam siyahısı Swagger-in əsas səhifəsindədir.
+
+## Trace ID və loglar
+
+Hər sorğu `X-Trace-Id` alır: header-də göndərilibsə (8-64 simvol, hərf, rəqəm, tire) o, yoxdursa yeni UUID. Eyni id cavab header-ində, xəta cavabında və bütün log sətirlərində olur.
+
+```
+curl -H "X-Trace-Id: test-12345" -H "Accept-Language: eng" http://localhost:8080/test-demo/api/students/99999
+grep test-12345 logs/app.log
+```
+
+`LoggingAspect` controller metodlarını INFO, service metodlarını DEBUG səviyyəsində loglayır: `-->` giriş, `<--` çıxış, `<x-` xəta. Adında password, secret və ya token olan dəyərlər `****` kimi yazılır.
+
+## Swagger
+
+http://localhost:8080/test-demo/swagger-ui.html
 
 ## Liquibase
 
