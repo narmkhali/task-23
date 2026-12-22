@@ -4,6 +4,7 @@ import az.iktex.organization.structure.testders.request.CourseRequest;
 import az.iktex.organization.structure.testders.response.CourseResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
 import az.iktex.organization.structure.testders.service.CourseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class CourseController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CourseResponse create(@RequestBody CourseRequest request) {
+    public CourseResponse create(@Valid @RequestBody CourseRequest request) {
         return courseService.create(request);
     }
 
@@ -49,7 +50,7 @@ public class CourseController {
     }
 
     @PutMapping("/{id}")
-    public CourseResponse update(@PathVariable Long id, @RequestBody CourseRequest request) {
+    public CourseResponse update(@PathVariable Long id, @Valid @RequestBody CourseRequest request) {
         return courseService.update(id, request);
     }
 

@@ -19,11 +19,15 @@ class MessageBundleTest {
             "/i18n/messages.properties", "/i18n/messages_en.properties", "/i18n/messages_ru.properties");
 
     @Test
-    void everyErrorKeyExistsInAllBundles() throws IOException {
+    void everyKeyExistsInAllBundles() throws IOException {
         for (String file : FILES) {
             Properties bundle = load(file);
             for (ErrorCode errorCode : ErrorCode.values()) {
                 assertTrue(bundle.containsKey(errorCode.getMessageKey()), file + ": " + errorCode.getMessageKey());
+            }
+            for (ValidationMessage message : ValidationMessage.values()) {
+                String key = message.getKey().substring(1, message.getKey().length() - 1);
+                assertTrue(bundle.containsKey(key), file + ": " + key);
             }
         }
     }
