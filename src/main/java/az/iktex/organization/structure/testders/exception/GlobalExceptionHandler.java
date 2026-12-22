@@ -1,6 +1,7 @@
 package az.iktex.organization.structure.testders.exception;
 
 import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.logging.TraceIdFilter;
 import az.iktex.organization.structure.testders.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -122,7 +123,7 @@ public class GlobalExceptionHandler {
         String key = errorCode.getMessageKey();
         String message = messageSource.getMessage(key, args, key, LocaleContextHolder.getLocale());
         return ResponseEntity.status(status).body(new ErrorResponse(
-                status.value(), errorCode.getCode(), message, errors, MDC.get("traceId"), LocalDateTime.now()));
+                status.value(), errorCode.getCode(), message, errors, MDC.get(TraceIdFilter.MDC_KEY), LocalDateTime.now()));
     }
 
     // 4xx - WARN, stack trace-siz. 5xx - ERROR, stack trace ilə
