@@ -1,7 +1,7 @@
 package az.iktex.organization.structure.testders.mapper;
 
-import az.iktex.organization.structure.testders.entity.Book;
 import az.iktex.organization.structure.testders.entity.AuthorBook;
+import az.iktex.organization.structure.testders.entity.Book;
 import az.iktex.organization.structure.testders.request.BookRequest;
 import az.iktex.organization.structure.testders.response.AuthorResponse;
 import az.iktex.organization.structure.testders.response.BookResponse;

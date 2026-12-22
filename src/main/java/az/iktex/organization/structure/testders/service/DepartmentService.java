@@ -1,11 +1,14 @@
 package az.iktex.organization.structure.testders.service;
 
 import az.iktex.organization.structure.testders.entity.Department;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.mapper.DepartmentMapper;
 import az.iktex.organization.structure.testders.repository.DepartmentRepository;
 import az.iktex.organization.structure.testders.request.DepartmentRequest;
 import az.iktex.organization.structure.testders.response.DepartmentResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -24,7 +27,7 @@ public class DepartmentService {
     @Transactional(propagation = Propagation.REQUIRED)
     public DepartmentResponse create(DepartmentRequest request) {
         if (departmentRepository.existsByName(request.name())) {
-            throw new IllegalStateException("Bu adda departament var: " + request.name());
+            throw new AlreadyExistsException(ErrorCode.DEPARTMENT_ALREADY_EXISTS, request.name());
         }
         Department department = departmentRepository.save(departmentMapper.toEntity(request));
         return departmentMapper.toResponse(department);
@@ -32,7 +35,7 @@ public class DepartmentService {
 
     public DepartmentResponse getById(Long id) {
         Department department = departmentRepository.findByIdWithEmployees(id)
-                .orElseThrow(() -> new EntityNotFoundException("Departament tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id));
         return departmentMapper.toDetailResponse(department);
     }
 
@@ -48,7 +51,7 @@ public class DepartmentService {
     public DepartmentResponse update(Long id, DepartmentRequest request) {
         Department department = findDepartment(id);
         if (departmentRepository.existsByNameAndIdNot(request.name(), id)) {
-            throw new IllegalStateException("Bu adda başqa departament var: " + request.name());
+            throw new AlreadyExistsException(ErrorCode.DEPARTMENT_NAME_USED, request.name());
         }
         departmentMapper.updateEntity(request, department);
         return departmentMapper.toResponse(department);
@@ -59,13 +62,13 @@ public class DepartmentService {
         Department department = findDepartment(id);
         // cascade ALL işçiləri də silərdi, ona görə əvvəlcə yoxlayırıq
         if (departmentRepository.hasEmployees(id)) {
-            throw new IllegalStateException("Departamentin işçiləri var, silmək olmaz: " + id);
+            throw new BusinessException(ErrorCode.DEPARTMENT_HAS_EMPLOYEES, id);
         }
         departmentRepository.delete(department);
     }
 
     private Department findDepartment(Long id) {
         return departmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Departament tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id));
     }
 }

@@ -3,6 +3,10 @@ package az.iktex.organization.structure.testders.service;
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Employee;
 import az.iktex.organization.structure.testders.entity.Student;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.mapper.EmployeeMapper;
 import az.iktex.organization.structure.testders.mapper.StudentMapper;
 import az.iktex.organization.structure.testders.repository.CourseRepository;
@@ -11,7 +15,6 @@ import az.iktex.organization.structure.testders.repository.StudentRepository;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
 import az.iktex.organization.structure.testders.response.SalaryReportResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -78,7 +81,7 @@ public class IsolationDemoService {
 
     private EmployeeResponse raise(Long employeeId, BigDecimal amount, long delayMs) {
         Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new EntityNotFoundException("İşçi tapılmadı: " + employeeId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, employeeId));
         pause(delayMs);
         // maaş gözləmədən əvvəl oxunub, bu vaxt başqa tranzaksiya onu dəyişibsə, xəbərimiz yoxdur
         employee.setSalary(employee.getSalary().add(amount));
@@ -87,16 +90,16 @@ public class IsolationDemoService {
 
     private StudentResponse enroll(Long courseId, Long studentId, long delayMs) {
         Student student = studentRepository.findByIdWithCourses(studentId)
-                .orElseThrow(() -> new EntityNotFoundException("Tələbə tapılmadı: " + studentId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId));
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new EntityNotFoundException("Kurs tapılmadı: " + courseId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId));
         if (studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
-            throw new IllegalStateException("Tələbə artıq bu kursa yazılıb: " + course.getTitle());
+            throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, course.getTitle());
         }
         long count = studentRepository.countByCoursesId(courseId);
         pause(delayMs);
         if (count >= course.getCapacity()) {
-            throw new IllegalStateException("Kursda boş yer yoxdur: " + course.getTitle());
+            throw new BusinessException(ErrorCode.COURSE_FULL, course.getTitle());
         }
         student.addCourse(course);
         return studentMapper.toDetailResponse(student);
@@ -107,7 +110,7 @@ public class IsolationDemoService {
             Thread.sleep(delayMs);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Gözləmə kəsildi", e);
+            throw new BusinessException(ErrorCode.INTERNAL_ERROR);
         }
     }
 }
