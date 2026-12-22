@@ -1,7 +1,7 @@
 package az.iktex.organization.structure.testders.controller;
 
-import az.iktex.organization.structure.testders.request.TransferRequest;
 import az.iktex.organization.structure.testders.request.EmployeeRequest;
+import az.iktex.organization.structure.testders.request.TransferRequest;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
 import az.iktex.organization.structure.testders.service.EmployeeService;
 import lombok.RequiredArgsConstructor;

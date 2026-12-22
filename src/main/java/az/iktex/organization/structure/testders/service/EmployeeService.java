@@ -3,13 +3,16 @@ package az.iktex.organization.structure.testders.service;
 import az.iktex.organization.structure.testders.entity.Department;
 import az.iktex.organization.structure.testders.entity.Employee;
 import az.iktex.organization.structure.testders.enums.AuditStatus;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.InvalidRequestException;
+import az.iktex.organization.structure.testders.exception.NotFoundException;
 import az.iktex.organization.structure.testders.mapper.EmployeeMapper;
 import az.iktex.organization.structure.testders.repository.DepartmentRepository;
 import az.iktex.organization.structure.testders.repository.EmployeeRepository;
 import az.iktex.organization.structure.testders.request.EmployeeRequest;
 import az.iktex.organization.structure.testders.request.TransferRequest;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -35,8 +38,7 @@ public class EmployeeService {
         Department department = findDepartment(request.departmentId());
         if (employeeRepository.existsByNameAndSurnameAndDepartmentId(
                 request.name(), request.surname(), department.getId())) {
-            throw new IllegalStateException("Bu departamentdə eyni adlı işçi var: "
-                    + request.name() + " " + request.surname());
+            throw new AlreadyExistsException(ErrorCode.EMPLOYEE_ALREADY_EXISTS, request.name(), request.surname());
         }
         Employee employee = employeeMapper.toEntity(request);
         employee.setDepartment(department);
@@ -54,7 +56,7 @@ public class EmployeeService {
 
     public List<EmployeeResponse> getAllBySalaryRange(BigDecimal min, BigDecimal max) {
         if (min.compareTo(max) > 0) {
-            throw new IllegalArgumentException("min max-dan böyük ola bilməz");
+            throw new InvalidRequestException(ErrorCode.EMPLOYEE_SALARY_RANGE, min, max);
         }
         return employeeMapper.toResponseList(employeeRepository.findAllBySalaryBetween(min, max));
     }
@@ -74,8 +76,7 @@ public class EmployeeService {
         Department department = findDepartment(request.departmentId());
         if (employeeRepository.existsByNameAndSurnameAndDepartmentIdAndIdNot(
                 request.name(), request.surname(), department.getId(), id)) {
-            throw new IllegalStateException("Bu departamentdə eyni adlı işçi var: "
-                    + request.name() + " " + request.surname());
+            throw new AlreadyExistsException(ErrorCode.EMPLOYEE_ALREADY_EXISTS, request.name(), request.surname());
         }
         employeeMapper.updateEntity(request, employee);
         // removeEmployee() çağırmırıq, orphanRemoval işçini köhnə departamentdən çıxaranda silərdi
@@ -96,8 +97,7 @@ public class EmployeeService {
             Department department = findDepartment(request.departmentId());
             if (employeeRepository.existsByNameAndSurnameAndDepartmentIdAndIdNot(
                     employee.getName(), employee.getSurname(), department.getId(), id)) {
-                throw new IllegalStateException("Bu departamentdə eyni adlı işçi var: "
-                        + employee.getName() + " " + employee.getSurname());
+                throw new AlreadyExistsException(ErrorCode.EMPLOYEE_ALREADY_EXISTS, employee.getName(), employee.getSurname());
             }
             employee.setDepartment(department);
             salaryService.raise(employee, request.raisePercent());
@@ -114,20 +114,17 @@ public class EmployeeService {
 
     private Employee findEmployee(Long id) {
         return employeeRepository.findByIdWithDepartment(id)
-                .orElseThrow(() -> new EntityNotFoundException("İşçi tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
     }
 
     private Department findDepartment(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("departmentId göndərilməlidir");
-        }
         return departmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Departament tapılmadı: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id));
     }
 
     private void checkDepartmentExists(Long id) {
         if (!departmentRepository.existsById(id)) {
-            throw new EntityNotFoundException("Departament tapılmadı: " + id);
+            throw new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id);
         }
     }
 }
