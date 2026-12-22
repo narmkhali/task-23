@@ -86,7 +86,7 @@
             "url": "{{baseUrl}}/api/departments",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994121234567\"\n}",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994501234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -474,7 +474,7 @@
             "url": "{{baseUrl}}/api/departments",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994121234567\"\n}",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994501234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -520,7 +520,7 @@
             "url": "{{baseUrl}}/api/departments/1",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994121234567\"\n}",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994501234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1267,6 +1267,159 @@
             "method": "POST",
             "header": [],
             "url": "{{baseUrl}}/api/isolation/courses/5/enroll/2?isolation=SERIALIZABLE&delayMs=8000&retry=true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Xətalar və trace id",
+      "item": [
+        {
+          "name": "404 ingiliscə",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "eng"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students/99999"
+          }
+        },
+        {
+          "name": "404 rusca (?lang=rus)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/99999?lang=rus"
+          }
+        },
+        {
+          "name": "404 dil göndərilmədən",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/99999"
+          }
+        },
+        {
+          "name": "Validasiya (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yanlış telefon (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Satış\", \"phone\": \"+994401234567\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yanlış tip (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/abc"
+          }
+        },
+        {
+          "name": "Yanlış JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Parametr yoxdur (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/by-email"
+          }
+        },
+        {
+          "name": "Metod dəstəklənmir (405)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "URL yoxdur (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/yoxdur"
+          }
+        },
+        {
+          "name": "Öz trace id-m",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Trace-Id",
+                "value": "test-12345"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students/99999"
+          }
+        },
+        {
+          "name": "Maaş aralığı (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/salary-range?min=2000&max=500"
           }
         }
       ]

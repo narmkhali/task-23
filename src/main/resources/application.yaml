@@ -39,6 +39,17 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     contexts: dev
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    version: openapi_3_0
+  # xəta cavablarını OpenApiConfig özü əlavə edir
+  override-with-generic-response: false
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    try-it-out-enabled: true
+
 logging:
   pattern:
     level: "%5p [%X{traceId:-}]"
