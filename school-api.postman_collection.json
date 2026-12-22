@@ -1,0 +1,1275 @@
+{
+  "info": {
+    "name": "school-api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/test-demo"
+    }
+  ],
+  "item": [
+    {
+      "name": "Yoxlama ssenarisi (1-ci tapşırıq, seed-siz baza)",
+      "item": [
+        {
+          "name": "10.1 User yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Əli\",\n  \"surname\": \"Məmmədov\",\n  \"email\": \"ali@mail.com\",\n  \"gender\": \"MALE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10.2 Passport əlavə et",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/1/passport",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serialNumber\": \"AA1234567\",\n  \"issueDate\": \"2022-05-10\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10.3 User passport ilə",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1"
+          }
+        },
+        {
+          "name": "12 Passportu sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1/passport"
+          }
+        },
+        {
+          "name": "13.1 Departament yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994121234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "13.2 İşçi yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nigar\",\n  \"surname\": \"Həsənova\",\n  \"salary\": 1500.0,\n  \"departmentId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "13.3 İşçisi olan departamenti sil (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/departments/1"
+          }
+        },
+        {
+          "name": "14.1 Tələbə yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rauf\",\n  \"surname\": \"Əliyev\",\n  \"age\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "14.2 Kurs 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java\",\n  \"credit\": 6,\n  \"teacher\": \"Leyla Quliyeva\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "14.3 Kurs 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"SQL\",\n  \"credit\": 5,\n  \"teacher\": \"Kamran Vəliyev\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "14.4 Kurs 1-ə yaz",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1/courses/1"
+          }
+        },
+        {
+          "name": "14.5 Kurs 2-yə yaz",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1/courses/2"
+          }
+        },
+        {
+          "name": "14.6 Tələbəni sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "14.7 Kurslar qalıb",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses"
+          }
+        },
+        {
+          "name": "15.1 Kitab yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java əsasları\",\n  \"price\": 18.5,\n  \"pageCount\": 320\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "15.2 Müəllif 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Çingiz\",\n  \"surname\": \"Abdullayev\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "15.3 Müəllif 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Elçin\",\n  \"surname\": \"Əfəndiyev\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "15.4 Müəllif 1-i bağla",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1/authors/1"
+          }
+        },
+        {
+          "name": "15.5 Müəllif 2-ni bağla",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1/authors/2"
+          }
+        },
+        {
+          "name": "15.6 Müəllif 1-i təkrar bağla (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1/authors/1"
+          }
+        },
+        {
+          "name": "16 Kitab müəlliflərlə (tək SELECT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "User yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Əli\",\n  \"surname\": \"Məmmədov\",\n  \"email\": \"ali@mail.com\",\n  \"gender\": \"MALE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "User (passport ilə)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1"
+          }
+        },
+        {
+          "name": "Email ilə axtarış",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/by-email?email=ali@mail.com"
+          }
+        },
+        {
+          "name": "Hamısı, gender ilə filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Hamısı - gender=MALE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users?gender=MALE"
+          }
+        },
+        {
+          "name": "Passportu olmayanlar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/without-passport"
+          }
+        },
+        {
+          "name": "User yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Əli\",\n  \"surname\": \"Məmmədov\",\n  \"email\": \"ali@mail.com\",\n  \"gender\": \"MALE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "User sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1"
+          }
+        },
+        {
+          "name": "Passport əlavə et",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/1/passport",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serialNumber\": \"AA1234567\",\n  \"issueDate\": \"2022-05-10\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "User-in passportu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1/passport"
+          }
+        },
+        {
+          "name": "Passportu sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1/passport"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Department",
+      "item": [
+        {
+          "name": "Departament yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994121234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Departament (işçilərlə)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departments/1"
+          }
+        },
+        {
+          "name": "Hamısı (işçilərsiz)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departments"
+          }
+        },
+        {
+          "name": "İşçisi olmayanlar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/departments/without-employees"
+          }
+        },
+        {
+          "name": "Departament yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/departments/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Bakı\",\n  \"phone\": \"+994121234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Departament sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/departments/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee",
+      "item": [
+        {
+          "name": "İşçi yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nigar\",\n  \"surname\": \"Həsənova\",\n  \"salary\": 1500.0,\n  \"departmentId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "İşçi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/1"
+          }
+        },
+        {
+          "name": "Departamentin işçiləri",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/department/1"
+          }
+        },
+        {
+          "name": "Maaş aralığı",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/salary-range?min=500&max=2000"
+          }
+        },
+        {
+          "name": "Orta maaş",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/department/1/average-salary"
+          }
+        },
+        {
+          "name": "İşçi yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/employees/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nigar\",\n  \"surname\": \"Həsənova\",\n  \"salary\": 1500.0,\n  \"departmentId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "İşçi sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student",
+      "item": [
+        {
+          "name": "Tələbə yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rauf\",\n  \"surname\": \"Əliyev\",\n  \"age\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tələbə (kurslarla)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "Hamısı",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Kursa yazılmayanlar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/without-courses"
+          }
+        },
+        {
+          "name": "Tələbə yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rauf\",\n  \"surname\": \"Əliyev\",\n  \"age\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tələbə sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "Kursa yaz",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1/courses/1"
+          }
+        },
+        {
+          "name": "Kursdan çıxar",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/1/courses/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Course",
+      "item": [
+        {
+          "name": "Kurs yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java\",\n  \"credit\": 6,\n  \"teacher\": \"Leyla Quliyeva\",\n  \"capacity\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/1"
+          }
+        },
+        {
+          "name": "Hamısı",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses"
+          }
+        },
+        {
+          "name": "Tələbənin kursları",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/student/1"
+          }
+        },
+        {
+          "name": "Kursun tələbələri",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/1/students"
+          }
+        },
+        {
+          "name": "Kursdakı tələbə sayı",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/1/students/count"
+          }
+        },
+        {
+          "name": "Kurs yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java\",\n  \"credit\": 6,\n  \"teacher\": \"Leyla Quliyeva\",\n  \"capacity\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kurs sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/1"
+          }
+        },
+        {
+          "name": "Müəllimi dəyiş (bulk update)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/teacher?oldTeacher=Leyla Quliyeva&newTeacher=Leyla Nəbiyeva"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Author",
+      "item": [
+        {
+          "name": "Müəllif yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Çingiz\",\n  \"surname\": \"Abdullayev\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Müəllif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors/1"
+          }
+        },
+        {
+          "name": "Hamısı, country ilə filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors"
+          }
+        },
+        {
+          "name": "Hamısı - country=Azerbaijan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors?country=Azerbaijan"
+          }
+        },
+        {
+          "name": "Kitabı olmayanlar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors/without-books"
+          }
+        },
+        {
+          "name": "Müəllifin kitabları",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors/1/books"
+          }
+        },
+        {
+          "name": "Müəllif yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Çingiz\",\n  \"surname\": \"Abdullayev\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Müəllif sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book",
+      "item": [
+        {
+          "name": "Kitab yarat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java əsasları\",\n  \"price\": 18.5,\n  \"pageCount\": 320\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kitab (müəlliflərlə)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1"
+          }
+        },
+        {
+          "name": "Hamısı, title ilə axtarış",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books"
+          }
+        },
+        {
+          "name": "Hamısı - title=java",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books?title=java"
+          }
+        },
+        {
+          "name": "Qiymətə görə",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/cheaper-than?price=20"
+          }
+        },
+        {
+          "name": "Kitab yenilə",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java əsasları\",\n  \"price\": 18.5,\n  \"pageCount\": 320\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kitab sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1"
+          }
+        },
+        {
+          "name": "Müəllif bağla",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1/authors/1"
+          }
+        },
+        {
+          "name": "Əlaqəni sil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1/authors/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cache",
+      "item": [
+        {
+          "name": "Statistika",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cache/stats"
+          }
+        },
+        {
+          "name": "Statistikanı sıfırla",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/cache/stats"
+          }
+        },
+        {
+          "name": "Bütün cache-i təmizlə",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/cache"
+          }
+        },
+        {
+          "name": "Yalnız courses",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/cache/courses"
+          }
+        },
+        {
+          "name": "Kurs (iki dəfə göndər)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/1"
+          }
+        },
+        {
+          "name": "Müəllifin kitabları (iki dəfə göndər)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors/1/books"
+          }
+        },
+        {
+          "name": "Query cache (iki dəfə göndər)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/authors?country=Azerbaijan"
+          }
+        },
+        {
+          "name": "Yeni müəllif (query cache köhnəlir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kamal\",\n  \"surname\": \"Abdulla\",\n  \"country\": \"Azerbaijan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bulk update (courses region-u təmizlənir)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/teacher?oldTeacher=Leyla Quliyeva&newTeacher=Leyla Nəbiyeva"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "C1/C2 uğurlu transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/employees/2/transfer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": 2,\n  \"raisePercent\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C1/C2 limit keçir (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/employees/4/transfer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": 2,\n  \"raisePercent\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "İşçi köhnə departamentdədir",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employees/4"
+          }
+        },
+        {
+          "name": "C3 MANDATORY (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/tx-demo/reserve-seat/1"
+          }
+        },
+        {
+          "name": "NESTED toplu yazılma",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/students/3/courses/bulk",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseIds\": [\n    1,\n    2,\n    999\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Isolation",
+      "item": [
+        {
+          "name": "D1 READ_COMMITTED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/departments/1/salary-report?isolation=READ_COMMITTED&delayMs=8000"
+          }
+        },
+        {
+          "name": "D1 REPEATABLE_READ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/departments/1/salary-report?isolation=REPEATABLE_READ&delayMs=8000"
+          }
+        },
+        {
+          "name": "D2 READ_COMMITTED",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/employees/1/raise?amount=100&isolation=READ_COMMITTED&delayMs=8000"
+          }
+        },
+        {
+          "name": "D2 REPEATABLE_READ",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/employees/1/raise?amount=100&isolation=REPEATABLE_READ&delayMs=8000"
+          }
+        },
+        {
+          "name": "D3 REPEATABLE_READ",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/courses/5/enroll/1?isolation=REPEATABLE_READ&delayMs=8000"
+          }
+        },
+        {
+          "name": "D3 SERIALIZABLE",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/courses/5/enroll/1?isolation=SERIALIZABLE&delayMs=8000"
+          }
+        },
+        {
+          "name": "D3 SERIALIZABLE + retry",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/isolation/courses/5/enroll/2?isolation=SERIALIZABLE&delayMs=8000&retry=true"
+          }
+        }
+      ]
+    }
+  ]
+}

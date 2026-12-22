@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: school-postgres
+    environment:
+      POSTGRES_DB: school_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - school-data:/var/lib/postgresql/data
+
+  # yalnız əmr vermək üçün: docker compose run --rm liquibase status
+  liquibase:
+    image: liquibase/liquibase:4.33.0
+    profiles: ["tools"]
+    volumes:
+      - ./src/main/resources:/liquibase/project
+    environment:
+      LIQUIBASE_SEARCH_PATH: /liquibase/project
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: db/changelog/db.changelog-master.yaml
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/school_db
+      LIQUIBASE_COMMAND_USERNAME: postgres
+      LIQUIBASE_COMMAND_PASSWORD: postgres
+      LIQUIBASE_COMMAND_CONTEXTS: dev
+
+volumes:
+  school-data:

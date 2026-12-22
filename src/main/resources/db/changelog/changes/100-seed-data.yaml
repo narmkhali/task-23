@@ -1,0 +1,177 @@
+databaseChangeLog:
+  - changeSet:
+      id: 100-1
+      author: narmkhali
+      context: dev
+      changes:
+        - loadData:
+            tableName: departments
+            file: db/changelog/data/departments.csv
+            separator: ","
+            encoding: UTF-8
+            columns:
+              - column:
+                  name: name
+                  type: STRING
+              - column:
+                  name: location
+                  type: STRING
+              - column:
+                  name: phone
+                  type: STRING
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE departments RESTART IDENTITY CASCADE
+
+  # departament id-si ada görə tapılır, rollback və təkrar update-dən sonra da düzgün qalır
+  - changeSet:
+      id: 100-2
+      author: narmkhali
+      context: dev
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO employees (name, surname, salary, department_id)
+              SELECT v.name, v.surname, v.salary, d.id
+              FROM (VALUES
+                (1, 'Elvin', 'Qasımov', 4200.00, 'IT'),
+                (2, 'Günel', 'Rzayeva', 3800.00, 'IT'),
+                (3, 'Anar', 'Cəfərov', 3600.00, 'IT'),
+                (4, 'Tural', 'Səfərov', 9500.00, 'IT'),
+                (5, 'Leyla', 'Nəbiyeva', 2900.00, 'Maliyyə'),
+                (6, 'Kamran', 'Vəliyev', 2600.00, 'Maliyyə'),
+                (7, 'Səbinə', 'Quliyeva', 2500.00, 'Maliyyə'),
+                (8, 'Orxan', 'Babayev', 2400.00, 'Marketinq'),
+                (9, 'Nərmin', 'Əliyeva', 2100.00, 'Marketinq'),
+                (10, 'Rauf', 'Əliyev', 1900.00, 'Marketinq')
+              ) AS v (sira, name, surname, salary, department)
+              JOIN departments d ON d.name = v.department
+              ORDER BY v.sira
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE employees RESTART IDENTITY CASCADE
+
+  - changeSet:
+      id: 100-3
+      author: narmkhali
+      context: dev
+      changes:
+        - loadData:
+            tableName: courses
+            file: db/changelog/data/courses.csv
+            separator: ","
+            encoding: UTF-8
+            columns:
+              - column:
+                  name: title
+                  type: STRING
+              - column:
+                  name: credit
+                  type: NUMERIC
+              - column:
+                  name: teacher
+                  type: STRING
+              - column:
+                  name: capacity
+                  type: NUMERIC
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE courses RESTART IDENTITY CASCADE
+
+  - changeSet:
+      id: 100-4
+      author: narmkhali
+      context: dev
+      changes:
+        - loadData:
+            tableName: students
+            file: db/changelog/data/students.csv
+            separator: ","
+            encoding: UTF-8
+            columns:
+              - column:
+                  name: name
+                  type: STRING
+              - column:
+                  name: surname
+                  type: STRING
+              - column:
+                  name: age
+                  type: NUMERIC
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE students RESTART IDENTITY CASCADE
+
+  - changeSet:
+      id: 100-5
+      author: narmkhali
+      context: dev
+      changes:
+        - loadData:
+            tableName: authors
+            file: db/changelog/data/authors.csv
+            separator: ","
+            encoding: UTF-8
+            columns:
+              - column:
+                  name: name
+                  type: STRING
+              - column:
+                  name: surname
+                  type: STRING
+              - column:
+                  name: country
+                  type: STRING
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE authors RESTART IDENTITY CASCADE
+
+  - changeSet:
+      id: 100-6
+      author: narmkhali
+      context: dev
+      changes:
+        - loadData:
+            tableName: books
+            file: db/changelog/data/books.csv
+            separator: ","
+            encoding: UTF-8
+            columns:
+              - column:
+                  name: title
+                  type: STRING
+              - column:
+                  name: price
+                  type: NUMERIC
+              - column:
+                  name: page_count
+                  type: NUMERIC
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE books RESTART IDENTITY CASCADE
+
+  # müəllif-kitab əlaqələri
+  - changeSet:
+      id: 100-7
+      author: narmkhali
+      context: dev
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO author_book (author_id, book_id)
+              SELECT a.id, b.id
+              FROM (VALUES
+                ('Bloch', 'Effective Java'),
+                ('Bloch', 'Java Puzzlers'),
+                ('Martin', 'Clean Code'),
+                ('Martin', 'Clean Architecture'),
+                ('Fowler', 'Refactoring'),
+                ('Abdullayev', 'Mavi mələklər'),
+                ('Əfəndiyev', 'Mahmud və Məryəm'),
+                ('Əfəndiyev', 'Ağ dəvə')
+              ) AS v (surname, title)
+              JOIN authors a ON a.surname = v.surname
+              JOIN books b ON b.title = v.title
+      rollback:
+        - sql:
+            sql: TRUNCATE TABLE author_book RESTART IDENTITY CASCADE
